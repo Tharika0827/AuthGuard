@@ -1,4 +1,4 @@
-# Project 17: Password Security and User Authentication System (C)
+# Password Security and User Authentication System (C)
 
 A zero-dependency C99 console application implementing user registration, salted and key-stretched SHA-256 credential verification, password strength analysis, automatic brute-force lockout, alternative recovery (`OTP` or `Security Q&A`), and persistent login-activity auditing.
 
@@ -11,7 +11,7 @@ A zero-dependency C99 console application implementing user registration, salted
 - Login activity report and security policy dashboard
 - No plaintext passwords or security answers are ever written to disk
 
-## Mandatory C Concept Mapping
+## C Concept 
 
 | Concept | Where it is used |
 |---|---|
