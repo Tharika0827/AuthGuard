@@ -11,7 +11,7 @@ A zero-dependency C99 console application implementing user registration, salted
 - Login activity report and security policy dashboard
 - No plaintext passwords or security answers are ever written to disk
 
-## C Concept 
+## C Concept mapping
 
 | Concept | Where it is used |
 |---|---|
