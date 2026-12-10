@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuthGuard C99 — Password Security &amp; Authentication Prototype</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .surface-page {
+      background-color: var(--background, #eef2ff);
+      color: var(--foreground, #0f172a);
+    }
+    .surface-card {
+      background-color: var(--card, #ffffff);
+      border-color: var(--border, #cbd5e1);
+      color: var(--foreground, #0f172a);
+    }
+    .surface-sub {
+      background-color: var(--content, #f8fafc);
+      border-color: var(--border, #cbd5e1);
+    }
+    .text-muted {
+      color: var(--muted-foreground, #475569);
+    }
+    .hero-surface {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--primary, #2563eb) 18%, var(--card, #ffffff)),
+        color-mix(in srgb, var(--chart-2, #0891b2) 15%, var(--card, #ffffff)) 52%,
+        color-mix(in srgb, var(--chart-3, #7c3aed) 14%, var(--card, #ffffff))
+      );
+      border-color: color-mix(in srgb, var(--primary, #2563eb) 32%, var(--border, #cbd5e1));
+    }
+    .btn-primary {
+      background: linear-gradient(
+        135deg,
+        var(--primary, #2563eb),
+        color-mix(in srgb, var(--primary, #2563eb) 78%, var(--chart-3, #7c3aed))
+      );
+      color: var(--primary-foreground, #ffffff);
+      border: 1px solid transparent;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+    .tab-active {
+      background: linear-gradient(
+        135deg,
+        var(--primary, #2563eb),
+        color-mix(in srgb, var(--primary, #2563eb) 80%, var(--chart-3, #7c3aed))
+      );
+      color: var(--primary-foreground, #ffffff);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--primary, #2563eb) 28%, transparent);
+    }
+    .tab-idle {
+      color: var(--muted-foreground, #475569);
+      background-color: transparent;
+    }
+    .tab-idle:hover {
+      color: var(--foreground, #0f172a);
+      background-color: color-mix(in srgb, var(--primary, #2563eb) 8%, transparent);
+    }
+    .input-field {
+      background-color: var(--content, #f8fafc);
+      border: 1px solid var(--border, #cbd5e1);
+      color: var(--foreground, #0f172a);
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary, #2563eb);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #2563eb) 18%, transparent);
+    }
+    .tint-primary {
+      background-color: color-mix(in srgb, var(--primary, #2563eb) 12%, transparent);
+      border-color: color-mix(in srgb, var(--primary, #2563eb) 38%, var(--border, #cbd5e1));
+      color: var(--primary, #1d4ed8);
+    }
+    .tint-success {
+      background-color: color-mix(in srgb, var(--success, #059669) 13%, transparent);
+      border-color: color-mix(in srgb, var(--success, #059669) 42%, var(--border, #cbd5e1));
+      color: var(--success, #047857);
+    }
+    .tint-warning {
+      background-color: color-mix(in srgb, var(--warning, #d97706) 14%, transparent);
+      border-color: color-mix(in srgb, var(--warning, #d97706) 45%, var(--border, #cbd5e1));
+      color: var(--warning, #b45309);
+    }
+    .tint-error {
+      background-color: color-mix(in srgb, var(--error, #dc2626) 13%, transparent);
+      border-color: color-mix(in srgb, var(--error, #dc2626) 42%, var(--border, #cbd5e1));
+      color: var(--error, #b91c1c);
+    }
+    .tint-chart-1 {
+      background-color: color-mix(in srgb, var(--chart-1, #2563eb) 13%, transparent);
+      border-color: color-mix(in srgb, var(--chart-1, #2563eb) 38%, var(--border, #cbd5e1));
+      color: var(--chart-1, #1d4ed8);
+    }
+    .tint-chart-2 {
+      background-color: color-mix(in srgb, var(--chart-2, #0891b2) 13%, transparent);
+      border-color: color-mix(in srgb, var(--chart-2, #0891b2) 38%, var(--border, #cbd5e1));
+      color: var(--chart-2, #0e7490);
+    }
+    .tint-chart-3 {
+      background-color: color-mix(in srgb, var(--chart-3, #7c3aed) 13%, transparent);
+      border-color: color-mix(in srgb, var(--chart-3, #7c3aed) 38%, var(--border, #cbd5e1));
+      color: var(--chart-3, #6d28d9);
+    }
+    .tint-chart-4 {
+      background-color: color-mix(in srgb, var(--chart-4, #4f46e5) 13%, transparent);
+      border-color: color-mix(in srgb, var(--chart-4, #4f46e5) 38%, var(--border, #cbd5e1));
+      color: var(--chart-4, #4338ca);
+    }
+    .code-inline {
+      color: var(--chart-3, #6d28d9);
+      background-color: color-mix(in srgb, var(--chart-3, #7c3aed) 10%, transparent);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="surface-page antialiased p-4 sm:p-6 m-0">
+  <div class="max-w-5xl mx-auto space-y-5 min-w-0">
+
+    <!-- Top Website Header / Hero -->
+    <header class="hero-surface border rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-start gap-3.5 min-w-0">
+        <div class="w-12 h-12 rounded-xl btn-primary flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold btn-primary">
+              AuthGuard &bull; Project 17
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border tint-success">
+              Salted SHA-256 Active
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border tint-chart-2">
+              C99 Reference UI
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-bold tracking-tight">
+            Password Security &amp; User Authentication Portal
+          </h1>
+          <p class="text-xs sm:text-sm text-muted">
+            Interactive security dashboard showcasing strength analysis, zero-plaintext hashing, brute-force lockout, union MFA recovery, and audit logging.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnSeedDemo" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold border tint-primary hover:opacity-90 transition-opacity cursor-pointer">
+          Reset Demo Data
+        </button>
+      </div>
+    </header>
+
+    <!-- Colored KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="surface-card border rounded-xl p-4 shadow-sm" style="border-top: 4px solid var(--chart-1, #2563eb);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-muted">Registered Users</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-semibold border tint-chart-1">Array</span>
+        </div>
+        <div id="metricUsers" class="text-2xl font-bold tabular-nums mt-1.5" style="color: var(--chart-1, #2563eb);">0</div>
+        <div class="text-xs text-muted mt-1 font-mono">User users[100]</div>
+      </div>
+
+      <div class="surface-card border rounded-xl p-4 shadow-sm" style="border-top: 4px solid var(--warning, #d97706);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-muted">Session Failed</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-semibold border tint-warning">static</span>
+        </div>
+        <div id="metricStaticFails" class="text-2xl font-bold tabular-nums mt-1.5" style="color: var(--warning, #d97706);">0</div>
+        <div class="text-xs text-muted mt-1 font-mono">static failedLoginCount</div>
+      </div>
+
+      <div class="surface-card border rounded-xl p-4 shadow-sm" style="border-top: 4px solid var(--error, #dc2626);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-muted">Locked Accounts</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-semibold border tint-error">Guard</span>
+        </div>
+        <div id="metricLocked" class="text-2xl font-bold tabular-nums mt-1.5" style="color: var(--error, #dc2626);">0</div>
+        <div class="text-xs text-muted mt-1 font-mono">AccountStatus.isLocked</div>
+      </div>
+
+      <div class="surface-card border rounded-xl p-4 shadow-sm" style="border-top: 4px solid var(--chart-4, #4f46e5);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-muted">Lockout Limit</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-semibold border tint-chart-4">extern</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 mt-1.5">
+          <span id="metricMaxAttempts" class="text-2xl font-bold tabular-nums" style="color: var(--chart-4, #4f46e5);">3</span>
+          <input id="maxAttemptsInput" type="range" min="2" max="6" value="3"
+            class="w-20 cursor-pointer" style="accent-color: var(--chart-4, #4f46e5);" aria-label="Max failed login attempts" />
+        </div>
+        <div class="text-xs text-muted mt-1 font-mono">g_maxFailedAttempts</div>
+      </div>
+    </section>
+
+    <!-- Website Navigation Tabs -->
+    <nav class="surface-card border rounded-xl p-1.5 shadow-sm flex gap-1.5 overflow-x-auto whitespace-nowrap" role="tablist">
+      <button data-tab="register" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+        1. Register &amp; Strength
+      </button>
+      <button data-tab="login" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+        2. Login &amp; Lockout
+      </button>
+      <button data-tab="recover" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+        3. Union Recovery (OTP / Q&amp;A)
+      </button>
+      <button data-tab="audit" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+        4. Activity Log &amp; File Store
+      </button>
+      <button data-tab="concepts" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+        5. C Concepts Map
+      </button>
+    </nav>
+
+    <!-- Global Status Toast -->
+    <div id="feedbackBanner" class="hidden rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-sm"></div>
+
+    <!-- TAB 1: Register & Password Strength -->
+    <section id="tab-register" class="tab-panel grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <form id="registerForm" class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border, #cbd5e1);">
+          <div>
+            <h2 class="text-base font-semibold">Create Secure Account</h2>
+            <p class="text-xs text-muted">Calls <span class="code-inline">registerUser()</span> with pointer parameters</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border tint-primary">registerUser()</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="regUser" class="block text-xs font-semibold text-muted">
+            Username (3-31 characters)
+          </label>
+          <input id="regUser" type="text" required placeholder="e.g. charlie"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm input-field" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="regPass" class="block text-xs font-semibold text-muted">
+            Password (live strength evaluation)
+          </label>
+          <div class="flex gap-2">
+            <input id="regPass" type="password" required placeholder="Try weak vs strong password..."
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm input-field" />
+            <button id="toggleRegPass" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold border surface-sub hover:opacity-85 shrink-0 cursor-pointer">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <span class="block text-xs font-semibold text-muted">
+            Alternative Recovery Method (<span class="code-inline">union AltAuthData</span>)
+          </span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2 p-3 rounded-xl border surface-sub text-xs font-medium cursor-pointer">
+              <input type="radio" name="altMethod" value="OTP" checked style="accent-color: var(--primary, #2563eb);" />
+              <span>6-Digit OTP Seed</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 rounded-xl border surface-sub text-xs font-medium cursor-pointer">
+              <input type="radio" name="altMethod" value="QA" style="accent-color: var(--primary, #2563eb);" />
+              <span>Security Q&amp;A</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="qaFields" class="hidden space-y-3 pt-1">
+          <div class="space-y-1">
+            <label for="regQuestion" class="block text-xs font-semibold text-muted">Security Question</label>
+            <input id="regQuestion" type="text" placeholder="e.g. What was your first pet?"
+              class="w-full px-3.5 py-2 rounded-xl text-sm input-field" />
+          </div>
+          <div class="space-y-1">
+            <label for="regAnswer" class="block text-xs font-semibold text-muted">Security Answer (salted &amp; hashed)</label>
+            <input id="regAnswer" type="text" placeholder="e.g. Rover"
+              class="w-full px-3.5 py-2 rounded-xl text-sm input-field" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold btn-primary shadow-sm cursor-pointer">
+          Register User (Hash &amp; Save)
+        </button>
+      </form>
+
+      <!-- Password Strength Panel -->
+      <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border, #cbd5e1);">
+          <div>
+            <h2 class="text-base font-semibold">Password Strength Analyzer</h2>
+            <p class="text-xs text-muted">Calls <span class="code-inline">checkPasswordStrength()</span></p>
+          </div>
+          <span id="strengthBadge" class="px-3 py-1 rounded-full text-xs font-semibold border tint-error">
+            INVALID (0/100)
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="w-full h-3.5 rounded-full surface-sub border overflow-hidden p-0.5">
+            <div id="strengthBar" class="h-full rounded-full transition-all duration-200" style="width: 0%; background-color: var(--error, #dc2626);"></div>
+          </div>
+          <p id="strengthFeedback" class="text-xs text-muted">
+            Type a password to evaluate entropy, character diversity, and weak-pattern penalties.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+          <div id="chkLen" class="p-2.5 rounded-xl border surface-sub text-muted">Length &ge; 8: NO</div>
+          <div id="chkUpper" class="p-2.5 rounded-xl border surface-sub text-muted">Uppercase (A-Z): NO</div>
+          <div id="chkLower" class="p-2.5 rounded-xl border surface-sub text-muted">Lowercase (a-z): NO</div>
+          <div id="chkDigit" class="p-2.5 rounded-xl border surface-sub text-muted">Digit (0-9): NO</div>
+          <div id="chkSymbol" class="p-2.5 rounded-xl border surface-sub text-muted">Symbol (!@#...): NO</div>
+          <div id="chkPenalty" class="p-2.5 rounded-xl border tint-success">Penalties: None</div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border surface-sub space-y-2 text-xs">
+          <div class="font-semibold">Quick Sample Passwords:</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-sample="12345"
+              class="sample-pass px-2.5 py-1 rounded-lg border font-semibold tint-error cursor-pointer">
+              12345 (Weak)
+            </button>
+            <button type="button" data-sample="Password1!"
+              class="sample-pass px-2.5 py-1 rounded-lg border font-semibold tint-warning cursor-pointer">
+              Password1! (Fair)
+            </button>
+            <button type="button" data-sample="Xy9$kL2!mP4@"
+              class="sample-pass px-2.5 py-1 rounded-lg border font-semibold tint-success cursor-pointer">
+              Xy9$kL2!mP4@ (Strong)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Login & Lockout -->
+    <section id="tab-login" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <form id="loginForm" class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border, #cbd5e1);">
+          <div>
+            <h2 class="text-base font-semibold">Sign In &amp; Lockout Guard</h2>
+            <p class="text-xs text-muted"><span class="code-inline">validateLogin()</span> &amp; <span class="code-inline">lockAccount()</span></p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border tint-chart-2">SHA-256 Verify</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="loginUser" class="block text-xs font-semibold text-muted">Username</label>
+          <input id="loginUser" type="text" required value="alice"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm input-field" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="loginPass" class="block text-xs font-semibold text-muted">Password</label>
+          <input id="loginPass" type="password" required placeholder="Demo alice password: V3ry$ecure#2026"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm input-field" />
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold btn-primary shadow-sm cursor-pointer">
+            Attempt Login
+          </button>
+          <button id="btnWrongPass" type="button"
+            class="py-2.5 px-3.5 rounded-xl text-xs font-semibold border tint-warning hover:opacity-90 cursor-pointer">
+            Simulate Wrong Password
+          </button>
+        </div>
+      </form>
+
+      <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border, #cbd5e1);">
+          <h2 class="text-base font-semibold">Live <span class="code-inline">AccountStatus</span> Monitor</h2>
+          <span class="px-2 py-0.5 rounded-md text-xs font-semibold border tint-chart-1">Real-time</span>
+        </div>
+        <div id="accountStatusList" class="space-y-2.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Union Recovery -->
+    <section id="tab-recover" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <form id="recoverForm" class="surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border, #cbd5e1);">
+          <div>
+            <h2 class="text-base font-semibold">Account Recovery Challenge</h2>
+            <p class="text-xs text-muted">Verifies active member of <span class="code-inline">union AltAuthData</span></p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border tint-chart-4">MFA Union</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="recUser" class="block text-xs font-semibold text-muted">Select User</label>
+          <select id="recUser" class="w-full px-3.5 py-2.5 rounded-xl text-sm input-field"></select>
+        </div>
+
+        <div id="recChallengeBox" class="p-3.5 rounded-xl border tint-primary text-xs space-y-1.5"></div>
+
+        <div class="space-y-1.5">
+          <label for="recResponse" class="block text-xs font-semibold text-muted">
+            Verification Code / Security Answer
+          </label>
+          <input id="recResponse" type="text" required placeholder="Enter 6-digit OTP or security answer"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm input-field" />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold btn-primary shadow-sm cursor-pointer">
+          Verify Identity &amp; Unlock Account
+        </button>
+      </form>
+
+      <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border, #cbd5e1);">
+          <h2 class="text-base font-semibold">Memory-Shared C <span class="code-inline">union</span> Design</h2>
+          <span class="px-2.5 py-0.5 rounded-full font-semibold border tint-chart-2">AltAuthData</span>
+        </div>
+        <p class="text-muted leading-relaxed">
+          Each user configures <strong>either</strong> a 6-digit OTP seed <strong>or</strong> a hashed Security Question.
+          Storing both inside a <span class="code-inline">union</span> reuses the same memory block, switched via <span class="code-inline">AltAuthType</span>.
+        </p>
+        <pre class="p-3.5 rounded-xl surface-sub border overflow-x-auto font-mono text-xs leading-relaxed"><span style="color: var(--chart-3, #7c3aed); font-weight: 600;">typedef union</span> {
+    <span style="color: var(--chart-1, #2563eb); font-weight: 600;">struct</span> {
+        <span style="color: var(--chart-2, #0891b2);">char</span> seed[17];
+        <span style="color: var(--chart-2, #0891b2);">unsigned long</span> counter;
+    } otp;
+    <span style="color: var(--chart-1, #2563eb); font-weight: 600;">struct</span> {
+        <span style="color: var(--chart-2, #0891b2);">char</span> question[128];
+        <span style="color: var(--chart-2, #0891b2);">char</span> answerSalt[33];
+        <span style="color: var(--chart-2, #0891b2);">char</span> answerHash[65];
+    } securityQA;
+} <span style="color: var(--success, #059669); font-weight: 600;">AltAuthData</span>;</pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: Activity Log & File Store -->
+    <section id="tab-audit" class="tab-panel hidden space-y-4">
+      <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border, #cbd5e1);">
+          <div>
+            <h2 class="text-base font-semibold">Login Activity Report (<span class="code-inline">login_activity.log</span>)</h2>
+            <p class="text-xs text-muted">Appended via <span class="code-inline">FILE *fp</span> and stored in <span class="code-inline">LoginAttempt attempts[500]</span></p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border tint-chart-3">Audit Trail</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border, #cbd5e1);">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b text-muted"
+                style="border-color: var(--border, #cbd5e1); background-color: color-mix(in srgb, var(--primary, #2563eb) 10%, var(--content, #f8fafc));">
+                <th class="py-2.5 px-3">ID</th>
+                <th class="py-2.5 px-3">Timestamp</th>
+                <th class="py-2.5 px-3">Username</th>
+                <th class="py-2.5 px-3">Outcome</th>
+                <th class="py-2.5 px-3">Locked</th>
+                <th class="py-2.5 px-3">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-card border rounded-2xl p-5 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold">Simulated File Store (<span class="code-inline">users.dat</span>)</h2>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border tint-success">
+            Zero Plaintext Passwords Stored
+          </span>
+        </div>
+        <pre id="usersFilePreview" class="p-3.5 rounded-xl surface-sub border overflow-x-auto font-mono text-xs leading-relaxed" style="color: var(--chart-2, #0e7490);"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 5: C Concepts Map -->
+    <section id="tab-concepts" class="tab-panel hidden surface-card border rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border, #cbd5e1);">
+        <h2 class="text-base font-semibold">Mandatory C Concepts Mapped to <span class="code-inline">project17_auth.c</span></h2>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border tint-success">7 / 7 Covered</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-4 rounded-xl border surface-sub space-y-1.5" style="border-left: 4px solid var(--chart-1, #2563eb);">
+          <div class="font-semibold" style="color: var(--chart-1, #2563eb);">1. Arrays</div>
+          <p class="text-muted"><code>User users[MAX_USERS]</code>, <code>LoginAttempt attempts[MAX_LOGIN_ATTEMPTS]</code>, hex salt &amp; SHA-256 buffers.</p>
+        </div>
+        <div class="p-4 rounded-xl border surface-sub space-y-1.5" style="border-left: 4px solid var(--chart-2, #0891b2);">
+          <div class="font-semibold" style="color: var(--chart-2, #0891b2);">2. Functions</div>
+          <p class="text-muted"><code>registerUser()</code>, <code>validateLogin()</code>, <code>checkPasswordStrength()</code>, <code>lockAccount()</code>.</p>
+        </div>
+        <div class="p-4 rounded-xl border surface-sub space-y-1.5" style="border-left: 4px solid var(--chart-3, #7c3aed);">
+          <div class="font-semibold" style="color: var(--chart-3, #7c3aed);">3. Pointers</div>
+          <p class="text-muted">Passes <code>User *</code>, <code>LoginAttempt *</code>, <code>PasswordReport *</code>, <code>int *</code>, and <code>const char *</code>.</p>
+        </div>
+        <div class="p-4 rounded-xl border surface-sub space-y-1.5" style="border-left: 4px solid var(--chart-4, #4f46e5);">
+          <div class="font-semibold" style="color: var(--chart-4, #4f46e5);">4. Structures &amp; 5. Union</div>
+          <p class="text-muted"><code>User</code>, <code>LoginAttempt</code>, <code>AccountStatus</code>, plus <code>AltAuthData</code> union (OTP vs Security Q&amp;A).</p>
+        </div>
+        <div class="p-4 rounded-xl border surface-sub space-y-1.5" style="border-left: 4px solid var(--chart-5, #059669);">
+          <div class="font-semibold" style="color: var(--chart-5, #059669);">6. File Pointers</div>
+          <p class="text-muted"><code>FILE *fp</code> reads/writes <code>users.dat</code> &amp; <code>login_activity.log</code> with salted SHA-256 digests only.</p>
+        </div>
+        <div class="p-4 rounded-xl border surface-sub space-y-1.5" style="border-left: 4px solid var(--chart-6, #db2777);">
+          <div class="font-semibold" style="color: var(--chart-6, #db2777);">7. Storage Classes</div>
+          <p class="text-muted"><code>static</code> failed login count, <code>register</code> attempt iterators, <code>auto</code> validation vars, <code>extern</code> shared config.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      function sha256Hex(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        var mathPow = Math.pow;
+        var maxWord = mathPow(2, 32);
+        var i, j, result = "";
+        var words = [];
+        var asciiBitLength = ascii.length * 8;
+        var hash = sha256Hex.h = sha256Hex.h || [];
+        var k = sha256Hex.k = sha256Hex.k || [];
+        var primeCounter = k.length;
+        var isComposite = {};
+
+        for (var candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+
+        ascii += "\x80";
+        while ((ascii.length % 64) - 56) ascii += "\x00";
+        for (i = 0; i < ascii.length; i++) {
+          j = ascii.charCodeAt(i);
+          words[i >> 2] |= j << (((3 - i) % 4) * 8);
+        }
+        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = asciiBitLength;
+
+        var h = hash.slice(0, 8);
+        for (j = 0; j < words.length;) {
+          var w = words.slice(j, j += 16);
+          var oldHash = h.slice(0);
+          for (i = 0; i < 64; i++) {
+            var w15 = w[i - 15], w2 = w[i - 2];
+            var a = h[0], e = h[4];
+            var temp1 = h[7]
+              + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+              + ((e & h[5]) ^ ((~e) & h[6]))
+              + k[i]
+              + (w[i] = (i < 16) ? w[i] : (
+                w[i - 16]
+                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                + w[i - 7]
+                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0);
+            var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+              + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+            h = [(temp1 + temp2) | 0].concat(h);
+            h[4] = (h[4] + temp1) | 0;
+            h.pop();
+          }
+          for (i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+        }
+        for (i = 0; i < 8; i++) {
+          for (j = 3; j + 1; j--) {
+            var b = (h[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? 0 : "") + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      function randomHex(bytes) {
+        var out = "";
+        for (var i = 0; i < bytes; i++) {
+          var v = Math.floor(Math.random() * 256);
+          out += (v < 16 ? "0" : "") + v.toString(16);
+        }
+        return out;
+      }
+
+      function hashWithSalt(secret, salt) {
+        return sha256Hex(salt + ":" + secret);
+      }
+
+      function generateOtp(seed, counter) {
+        var hex = sha256Hex(seed + ":" + String(counter));
+        var num = parseInt(hex.slice(0, 8), 16) % 1000000;
+        return String(num).padStart(6, "0");
+      }
+
+      function evaluatePassword(pw) {
+        var len = pw.length;
+        var hasUpper = /[A-Z]/.test(pw);
+        var hasLower = /[a-z]/.test(pw);
+        var hasDigit = /[0-9]/.test(pw);
+        var hasSpecial = /[^A-Za-z0-9\s]/.test(pw);
+        var hasSpace = /\s/.test(pw);
+        var hasRepeat = /(.)\1\1/.test(pw);
+        var hasCommon = /(password|1234|qwerty|admin|letmein|welcome|abc123)/i.test(pw);
+
+        if (!pw || hasSpace) {
+          return {
+            score: 0, level: hasSpace ? "INVALID (No Spaces)" : "INVALID",
+            len: len, hasUpper: hasUpper, hasLower: hasLower, hasDigit: hasDigit,
+            hasSpecial: hasSpecial, hasRepeat: hasRepeat, hasCommon: hasCommon,
+            ok: false, feedback: hasSpace ? "Spaces are not allowed." : "Password cannot be empty."
+          };
+        }
+
+        var classes = (hasUpper ? 1 : 0) + (hasLower ? 1 : 0) + (hasDigit ? 1 : 0) + (hasSpecial ? 1 : 0);
+        var score = len >= 16 ? 40 : len >= 12 ? 32 : len >= 8 ? 22 : len * 2;
+        score += (hasUpper ? 10 : 0) + (hasLower ? 10 : 0) + (hasDigit ? 10 : 0) + (hasSpecial ? 15 : 0);
+        if (classes === 4 && len >= 10) score += 15;
+        else if (classes >= 3 && len >= 8) score += 8;
+        if (hasRepeat) score -= 15;
+        if (hasCommon) score -= 25;
+        if (len < 8 && score > 35) score = 35;
+        score = Math.max(0, Math.min(100, score));
+
+        var level = "WEAK";
+        if (len < 8 || classes < 2 || score < 40) level = "WEAK";
+        else if (score < 65 || classes < 3) level = "FAIR";
+        else if (score < 85) level = "STRONG";
+        else level = "VERY STRONG";
+
+        var tips = [];
+        if (len < 8) tips.push("use 8+ chars");
+        if (!hasUpper) tips.push("add uppercase");
+        if (!hasLower) tips.push("add lowercase");
+        if (!hasDigit) tips.push("add digit");
+        if (!hasSpecial) tips.push("add symbol");
+        if (hasRepeat) tips.push("avoid 3+ repeated chars");
+        if (hasCommon) tips.push("avoid common patterns");
+
+        return {
+          score: score, level: level, len: len, hasUpper: hasUpper, hasLower: hasLower,
+          hasDigit: hasDigit, hasSpecial: hasSpecial, hasRepeat: hasRepeat, hasCommon: hasCommon,
+          ok: level !== "WEAK",
+          feedback: tips.length ? "Suggestions: " + tips.join(", ") : "Strong password hygiene."
+        };
+      }
+
+      var state = {
+        maxFailedAttempts: 3,
+        sessionFailedCount: 0,
+        users: [],
+        attempts: []
+      };
+
+      function seedDemo() {
+        state.sessionFailedCount = 0;
+        state.users = [];
+        state.attempts = [];
+
+        var s1 = randomHex(16);
+        state.users.push({
+          id: 1,
+          username: "alice",
+          passwordSalt: s1,
+          passwordHash: hashWithSalt("V3ry$ecure#2026", s1),
+          status: { isLocked: false, failedAttempts: 0, lockReason: "" },
+          altType: "OTP",
+          otp: { seed: randomHex(8), counter: 1 }
+        });
+
+        var s2 = randomHex(16);
+        var ansSalt = randomHex(16);
+        state.users.push({
+          id: 2,
+          username: "bob",
+          passwordSalt: s2,
+          passwordHash: hashWithSalt("M9$qR7!zK2@wL4", s2),
+          status: { isLocked: false, failedAttempts: 0, lockReason: "" },
+          altType: "QA",
+          qa: {
+            question: "What was your first pet?",
+            answerSalt: ansSalt,
+            answerHash: hashWithSalt("rover", ansSalt)
+          }
+        });
+
+        logAttempt("alice", true, false, "Demo initial login");
+        renderAll();
+        showBanner("Demo accounts loaded: 'alice' (V3ry$ecure#2026, OTP) and 'bob' (M9$qR7!zK2@wL4, Security Q&A answer: rover).", "info");
+      }
+
+      function logAttempt(username, success, triggeredLock, detail) {
+        state.attempts.push({
+          id: state.attempts.length + 1,
+          ts: new Date().toLocaleTimeString(),
+          username: username,
+          success: success,
+          triggeredLock: triggeredLock,
+          detail: detail
+        });
+      }
+
+      function showBanner(msg, kind) {
+        var el = document.getElementById("feedbackBanner");
+        el.textContent = msg;
+        el.className = "rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-sm";
+        if (kind === "error") el.classList.add("tint-error");
+        else if (kind === "success") el.classList.add("tint-success");
+        else el.classList.add("tint-primary");
+      }
+
+      function setRuleTile(id, passed, label) {
+        var el = document.getElementById(id);
+        el.textContent = label;
+        el.className = "p-2.5 rounded-xl border text-xs font-medium " +
+          (passed ? "tint-success" : "surface-sub text-muted");
+      }
+
+      function updateStrengthUI(pw) {
+        var r = evaluatePassword(pw);
+        var badge = document.getElementById("strengthBadge");
+        var bar = document.getElementById("strengthBar");
+        badge.textContent = r.level + " (" + r.score + "/100)";
+        bar.style.width = r.score + "%";
+
+        badge.className = "px-3 py-1 rounded-full text-xs font-semibold border ";
+        if (r.score >= 85) {
+          bar.style.backgroundColor = "var(--success, #059669)";
+          badge.className += "tint-success";
+        } else if (r.score >= 65) {
+          bar.style.backgroundColor = "var(--primary, #2563eb)";
+          badge.className += "tint-primary";
+        } else if (r.score >= 40) {
+          bar.style.backgroundColor = "var(--warning, #d97706)";
+          badge.className += "tint-warning";
+        } else {
+          bar.style.backgroundColor = "var(--error, #dc2626)";
+          badge.className += "tint-error";
+        }
+
+        document.getElementById("strengthFeedback").textContent = r.feedback;
+        setRuleTile("chkLen", r.len >= 8, "Length >= 8: " + (r.len >= 8 ? "PASS (" + r.len + ")" : "NO (" + r.len + ")"));
+        setRuleTile("chkUpper", r.hasUpper, "Uppercase (A-Z): " + (r.hasUpper ? "PASS" : "NO"));
+        setRuleTile("chkLower", r.hasLower, "Lowercase (a-z): " + (r.hasLower ? "PASS" : "NO"));
+        setRuleTile("chkDigit", r.hasDigit, "Digit (0-9): " + (r.hasDigit ? "PASS" : "NO"));
+        setRuleTile("chkSymbol", r.hasSpecial, "Symbol (!@#...): " + (r.hasSpecial ? "PASS" : "NO"));
+
+        var penEl = document.getElementById("chkPenalty");
+        var hasPen = r.hasRepeat || r.hasCommon;
+        var pText = hasPen ? ((r.hasRepeat ? "Repeat " : "") + (r.hasCommon ? "CommonWord" : "")).trim() : "None";
+        penEl.textContent = "Penalties: " + pText;
+        penEl.className = "p-2.5 rounded-xl border text-xs font-medium " +
+          (hasPen ? "tint-error" : "tint-success");
+
+        return r;
+      }
+
+      function renderAll() {
+        document.getElementById("metricUsers").textContent = String(state.users.length);
+        document.getElementById("metricStaticFails").textContent = String(state.sessionFailedCount);
+        document.getElementById("metricLocked").textContent = String(
+          state.users.filter(function (u) { return u.status.isLocked; }).length
+        );
+        document.getElementById("metricMaxAttempts").textContent = String(state.maxFailedAttempts);
+
+        var statusEl = document.getElementById("accountStatusList");
+        statusEl.innerHTML = "";
+        state.users.forEach(function (u) {
+          var card = document.createElement("div");
+          card.className = "p-3.5 rounded-xl border surface-sub flex items-center justify-between gap-3";
+          card.style.borderLeft = "4px solid " + (u.status.isLocked ? "var(--error, #dc2626)" : "var(--success, #059669)");
+          card.innerHTML =
+            "<div><div class='font-semibold'>" + u.username + " <span class='text-muted font-normal'>(" + u.altType + ")</span></div>" +
+            "<div class='text-muted mt-0.5'>Failed attempts: " + u.status.failedAttempts + " / " + state.maxFailedAttempts +
+            (u.status.lockReason ? " &bull; " + u.status.lockReason : "") + "</div></div>" +
+            "<span class='px-2.5 py-0.5 rounded-full font-semibold border " +
+            (u.status.isLocked ? "tint-error" : "tint-success") +
+            "'>" + (u.status.isLocked ? "LOCKED" : "ACTIVE") + "</span>";
+          statusEl.appendChild(card);
+        });
+
+        var sel = document.getElementById("recUser");
+        var prev = sel.value;
+        sel.innerHTML = "";
+        state.users.forEach(function (u) {
+          var opt = document.createElement("option");
+          opt.value = u.username;
+          opt.textContent = u.username + (u.status.isLocked ? " [LOCKED]" : " [ACTIVE]");
+          sel.appendChild(opt);
+        });
+        if (prev && state.users.some(function (u) { return u.username === prev; })) {
+          sel.value = prev;
+        }
+        renderRecoveryChallenge();
+
+        var tbody = document.getElementById("auditTableBody");
+        tbody.innerHTML = "";
+        state.attempts.slice().reverse().forEach(function (a) {
+          var tr = document.createElement("tr");
+          tr.className = "border-b";
+          tr.style.borderColor = "var(--border, #cbd5e1)";
+          tr.innerHTML =
+            "<td class='py-2.5 px-3 tabular-nums text-muted'>" + a.id + "</td>" +
+            "<td class='py-2.5 px-3 font-mono'>" + a.ts + "</td>" +
+            "<td class='py-2.5 px-3 font-semibold'>" + a.username + "</td>" +
+            "<td class='py-2.5 px-3'><span class='px-2 py-0.5 rounded-full font-semibold border " + (a.success ? "tint-success" : "tint-error") + "'>" + (a.success ? "SUCCESS" : "FAILURE") + "</span></td>" +
+            "<td class='py-2.5 px-3'>" + (a.triggeredLock ? "<span class='px-2 py-0.5 rounded-full font-semibold border tint-warning'>YES</span>" : "NO") + "</td>" +
+            "<td class='py-2.5 px-3 text-muted'>" + a.detail + "</td>";
+          tbody.appendChild(tr);
+        });
+
+        var lines = ["# AuthSys Users DB v1 (Salted SHA-256 hashes only - NO plaintext passwords)"];
+        state.users.forEach(function (u) {
+          var tail = u.altType === "OTP"
+            ? ("1|" + u.otp.seed + "|" + u.otp.counter)
+            : ("2|" + u.qa.question + "|" + u.qa.answerSalt.slice(0, 12) + "...|" + u.qa.answerHash.slice(0, 16) + "...");
+          lines.push(u.id + "|" + u.username + "|" + u.passwordSalt.slice(0, 12) + "...|" + u.passwordHash.slice(0, 20) + "...|" + (u.status.isLocked ? 1 : 0) + "|" + u.status.failedAttempts + "|" + tail);
+        });
+        document.getElementById("usersFilePreview").textContent = lines.join("\n");
+      }
+
+      function renderRecoveryChallenge() {
+        var box = document.getElementById("recChallengeBox");
+        var uname = document.getElementById("recUser").value;
+        var u = state.users.find(function (x) { return x.username === uname; });
+        if (!u) {
+          box.textContent = "No user selected.";
+          return;
+        }
+        if (u.altType === "OTP") {
+          var code = generateOtp(u.otp.seed, u.otp.counter);
+          box.innerHTML =
+            "<div><strong>Active Union Member:</strong> <span class='code-inline'>altAuth.otp</span> (Counter #" + u.otp.counter + ")</div>" +
+            "<div>Simulated Authenticator Code: <span class='px-2 py-0.5 rounded font-mono font-bold btn-primary'>" + code + "</span></div>";
+        } else {
+          box.innerHTML =
+            "<div><strong>Active Union Member:</strong> <span class='code-inline'>altAuth.securityQA</span></div>" +
+            "<div>Question: <strong>" + u.qa.question + "</strong></div>";
+        }
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            var active = b.getAttribute("data-tab") === target;
+            b.className = "tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer " +
+              (active ? "tab-active" : "tab-idle");
+          });
+          document.querySelectorAll(".tab-panel").forEach(function (p) {
+            p.classList.toggle("hidden", p.id !== "tab-" + target);
+          });
+        });
+      });
+
+      document.getElementById("regPass").addEventListener("input", function (e) {
+        updateStrengthUI(e.target.value);
+      });
+
+      document.getElementById("toggleRegPass").addEventListener("click", function () {
+        var inp = document.getElementById("regPass");
+        inp.type = inp.type === "password" ? "text" : "password";
+        this.textContent = inp.type === "password" ? "Show" : "Hide";
+      });
+
+      document.querySelectorAll(".sample-pass").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var val = b.getAttribute("data-sample");
+          var inp = document.getElementById("regPass");
+          inp.value = val;
+          inp.type = "text";
+          document.getElementById("toggleRegPass").textContent = "Hide";
+          updateStrengthUI(val);
+        });
+      });
+
+      document.querySelectorAll("input[name='altMethod']").forEach(function (r) {
+        r.addEventListener("change", function () {
+          document.getElementById("qaFields").classList.toggle("hidden", r.value !== "QA");
+        });
+      });
+
+      document.getElementById("registerForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var uname = document.getElementById("regUser").value.trim();
+        var pw = document.getElementById("regPass").value;
+        var altMethod = document.querySelector("input[name='altMethod']:checked").value;
+
+        if (!/^[A-Za-z0-9_.-]{3,31}$/.test(uname)) {
+          showBanner("Invalid username (use 3-31 letters, digits, _, -, .).", "error");
+          return;
+        }
+        if (state.users.some(function (u) { return u.username === uname; })) {
+          showBanner("Username '" + uname + "' already exists.", "error");
+          return;
+        }
+        var report = updateStrengthUI(pw);
+        if (!report.ok) {
+          showBanner("Registration rejected: password is " + report.level + ". " + report.feedback, "error");
+          return;
+        }
+
+        var salt = randomHex(16);
+        var newUser = {
+          id: state.users.length + 1,
+          username: uname,
+          passwordSalt: salt,
+          passwordHash: hashWithSalt(pw, salt),
+          status: { isLocked: false, failedAttempts: 0, lockReason: "" },
+          altType: altMethod
+        };
+
+        if (altMethod === "OTP") {
+          newUser.otp = { seed: randomHex(8), counter: 1 };
+        } else {
+          var q = document.getElementById("regQuestion").value.trim();
+          var a = document.getElementById("regAnswer").value.trim().toLowerCase();
+          if (!q || !a) {
+            showBanner("Please enter both a security question and answer.", "error");
+            return;
+          }
+          var aSalt = randomHex(16);
+          newUser.qa = { question: q, answerSalt: aSalt, answerHash: hashWithSalt(a, aSalt) };
+        }
+
+        state.users.push(newUser);
+        renderAll();
+        document.getElementById("loginUser").value = uname;
+        showBanner("User '" + uname + "' registered with salted SHA-256 and " + altMethod + " union recovery.", "success");
+      });
+
+      function attemptLogin(uname, pw) {
+        var u = state.users.find(function (x) { return x.username === uname; });
+        if (!u) {
+          state.sessionFailedCount++;
+          logAttempt(uname || "(empty)", false, false, "Unknown username");
+          renderAll();
+          showBanner("User '" + uname + "' not found.", "error");
+          return;
+        }
+        if (u.status.isLocked) {
+          state.sessionFailedCount++;
+          logAttempt(uname, false, false, "Blocked (account locked)");
+          renderAll();
+          showBanner("Account '" + uname + "' is LOCKED. Use Tab 3 (Union Recovery) to unlock.", "error");
+          return;
+        }
+
+        if (hashWithSalt(pw, u.passwordSalt) === u.passwordHash) {
+          u.status.failedAttempts = 0;
+          logAttempt(uname, true, false, "Login succeeded");
+          renderAll();
+          showBanner("Welcome, '" + uname + "'! Authenticated via salted SHA-256.", "success");
+        } else {
+          u.status.failedAttempts++;
+          state.sessionFailedCount++;
+          var lockedNow = false;
+          if (u.status.failedAttempts >= state.maxFailedAttempts) {
+            u.status.isLocked = true;
+            u.status.lockReason = "Exceeded max failed login attempts";
+            lockedNow = true;
+          }
+          logAttempt(uname, false, lockedNow, lockedNow ? "Wrong password -> LOCKED" : "Wrong password");
+          renderAll();
+          if (lockedNow) {
+            showBanner("lockAccount() triggered! '" + uname + "' locked after " + state.maxFailedAttempts + " failures.", "error");
+          } else {
+            var rem = state.maxFailedAttempts - u.status.failedAttempts;
+            showBanner("Invalid password for '" + uname + "'. " + rem + " attempt(s) left before lockout.", "error");
+          }
+        }
+      }
+
+      document.getElementById("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        attemptLogin(
+          document.getElementById("loginUser").value.trim(),
+          document.getElementById("loginPass").value
+        );
+      });
+
+      document.getElementById("btnWrongPass").addEventListener("click", function () {
+        attemptLogin(document.getElementById("loginUser").value.trim(), "__wrong_password__");
+      });
+
+      document.getElementById("recUser").addEventListener("change", renderRecoveryChallenge);
+
+      document.getElementById("recoverForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var uname = document.getElementById("recUser").value;
+        var resp = document.getElementById("recResponse").value.trim();
+        var u = state.users.find(function (x) { return x.username === uname; });
+        if (!u) return;
+
+        var ok = false;
+        if (u.altType === "OTP") {
+          if (resp === generateOtp(u.otp.seed, u.otp.counter)) {
+            u.otp.counter++;
+            ok = true;
+          }
+        } else {
+          ok = hashWithSalt(resp.toLowerCase(), u.qa.answerSalt) === u.qa.answerHash;
+        }
+
+        if (ok) {
+          u.status.isLocked = false;
+          u.status.failedAttempts = 0;
+          u.status.lockReason = "";
+          logAttempt(uname, true, false, "Unlocked via " + u.altType + " union");
+          document.getElementById("recResponse").value = "";
+          renderAll();
+          showBanner("Account '" + uname + "' verified via " + u.altType + " union and unlocked!", "success");
+        } else {
+          logAttempt(uname, false, false, "Recovery challenge failed");
+          renderAll();
+          showBanner("Verification failed for '" + uname + "'. Account status unchanged.", "error");
+        }
+      });
+
+      document.getElementById("maxAttemptsInput").addEventListener("input", function (e) {
+        state.maxFailedAttempts = parseInt(e.target.value, 10);
+        renderAll();
+      });
+
+      document.getElementById("btnSeedDemo").addEventListener("click", seedDemo);
+
+      document.querySelector(".tab-btn[data-tab='register']").click();
+      seedDemo();
+    })();
+  </script>
+</body>
+</html>

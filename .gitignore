@@ -1,0 +1,20 @@
+# Compiled binaries
+*.exe
+*.o
+*.obj
+*.out
+auth_system
+test_auth
+
+# Runtime data created by the program (never commit credential stores)
+users.dat
+login_activity.log
+
+# IDE / editor files
+*.layout
+*.dev
+Makefile.win
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
